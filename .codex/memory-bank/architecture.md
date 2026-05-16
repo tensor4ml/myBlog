@@ -14,6 +14,7 @@ This project is a Markdown-powered blog built with Next.js App Router, TypeScrip
 - Icons: `lucide-react`
 - Theme support: `next-themes`
 - Package manager currently used locally: npm
+- Deployment: GitHub Actions builds a static export from the `deploy` branch and publishes the `out/` artifact to GitHub Pages.
 
 ## Directory Structure
 
@@ -48,6 +49,9 @@ This project is a Markdown-powered blog built with Next.js App Router, TypeScrip
 ├── public/
 ├── styles/
 ├── components.json
+├── .github/
+│   └── workflows/
+│       └── deploy.yml
 ├── next.config.mjs
 ├── package.json
 ├── package-lock.json
@@ -105,7 +109,7 @@ The filename provides the slug. For example, `content/posts/react-server-compone
 
 ## Styling
 
-Global styles and theme tokens live in `app/globals.css`. Layouts are intentionally narrow and article-focused, with dark mode support routed through the theme provider.
+Global styles and theme tokens live in `app/globals.css`. Layouts are intentionally narrow and article-focused, with dark mode support routed through the theme provider. The app uses system fonts through CSS rather than `next/font/google`, keeping static builds independent from Google Fonts network fetches.
 
 ## Local Development
 
@@ -126,3 +130,10 @@ The current dev server is expected to serve:
 - Home: `http://localhost:3000`
 - Post list: `http://localhost:3000/posts`
 
+## Deployment
+
+The app is configured for static export in `next.config.mjs` with `output: "export"`, unoptimized images, and trailing slashes. `app/layout.tsx` also prefixes metadata icon URLs with `NEXT_PUBLIC_BASE_PATH` because Next metadata icon URLs are emitted separately from normal route links.
+
+GitHub Pages deployment runs from `.github/workflows/deploy.yml` when the `deploy` branch is pushed, or when the workflow is manually dispatched. The workflow installs dependencies with `npm ci`, runs `npm run build`, uploads the generated `out/` directory, and deploys it with GitHub Pages Actions.
+
+For repository Pages, the workflow sets `NEXT_PUBLIC_BASE_PATH` to `/<repository-name>` by default so app routes and static assets resolve under the repository path. If deploying to a custom domain or user/organization Pages root, set the repository Actions variable `NEXT_PUBLIC_BASE_PATH` to `/` to disable a subpath base path.
